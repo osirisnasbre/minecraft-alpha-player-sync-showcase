@@ -2,20 +2,22 @@
 
 # Minecraft Alpha Player Sync
 
-**Technology** · Python, Linux and the NBT save format
+A Linux prototype for carrying a complete player save between two identities in the same **Minecraft Alpha 1.2.6** world. The NBT record includes inventory, health and position.
 
-## Overview
+## The handoff
 
-Can a player switch between two identities in the same Minecraft Alpha world and pick up exactly where they left off? The experiment carries the complete player save across the switch, including inventory, health and position.
+```mermaid
+flowchart LR
+    A[Player leaves] --> B{Save stable?}
+    B -->|Yes| C[Back up destination]
+    C --> D[Transfer player save]
+    B -->|Uncertain| E[Hold next session]
+```
 
-## Design challenge
+The game can still be writing after a player disconnects. The controller checks for a stable file before copying it and keeps a backup so a failed transfer can be investigated.
 
-A player can leave while the game is still writing progress. The prototype waits for a stable save and keeps a backup before transferring it. If the result is uncertain, it pauses the next session. Synthetic tests exercise the handoff without requiring a real world or player account.
+## Test boundaries
 
-## Why there is no download
+The Python tests use synthetic saves and simulated sessions. The prototype is intended for disposable copies of a world. A player name alone cannot establish who is connecting.
 
-The prototype was designed for disposable test saves. Its simulated tests give limited assurance about how it would handle irreplaceable game progress.
-
----
-
-**Project showcase** · This repository contains only the project description. The source and release files are private.
+**Tools** · Python 3.11+, Linux and the NBT save format

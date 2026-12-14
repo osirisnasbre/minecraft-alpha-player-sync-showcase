@@ -19,6 +19,7 @@ The experiment treats both names as alternate identities for a single player. On
 <details>
 <summary><strong>Contents</strong></summary>
 
+1. [Technical stack](#technical-stack)
 1. [Following one trip underground](#following-one-trip-underground)
 1. [Where the game ends and the file begins](#where-the-game-ends-and-the-file-begins)
 1. [Reading and writing the player record](#reading-and-writing-the-player-record)
@@ -28,6 +29,15 @@ The experiment treats both names as alternate identities for a single player. On
 1. [What remains outside the experiment](#what-remains-outside-the-experiment)
 
 </details>
+
+## Technical stack
+
+| Technology | Role in this project |
+| --- | --- |
+| Python 3.11+ | The controller uses asyncio to coordinate sessions and wait for the player save to settle before a handoff. |
+| Gzip and NBT | Python’s gzip and struct modules read compressed saves and interpret the binary tag types used by Minecraft Alpha. The transfer works on the complete player record. |
+| Linux file locking | The fcntl module coordinates access to the save files so that two transfer attempts cannot write at the same time. |
+| Python tests | A simulated server exercises delayed saves and overlapping login attempts without putting a live world at risk. |
 
 ## Following one trip underground
 

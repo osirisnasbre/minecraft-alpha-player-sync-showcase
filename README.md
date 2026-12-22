@@ -45,16 +45,39 @@ Consider two test identities, A and B, that start with matching saves. A joins, 
 
 The controller holds the next session until the handoff finishes. Once it accepts the new save, it backs up B's previous record, transfers the updated state and checks the result. B can then resume underground. If B climbs back to the surface and leaves, the direction reverses. On the next successful handoff, A receives the progress made as B.
 
+```mermaid
+sequenceDiagram
+    accTitle: One player switching between two names
+    accDescr: A leaves underground. B waits for the save, resumes underground and returns to the surface. A resumes there after the second handoff.
+    participant A as Identity A
+    participant C as Controller
+    participant B as Identity B
+    A->>C: Leave underground
+    B->>C: Request login
+    Note over C,B: Wait for A's final save
+    C->>C: Copy A to B and verify
+    C-->>B: Resume underground
+    B->>C: Leave at the surface
+    C->>C: Copy B to A and verify
+    C-->>A: Resume at the surface
+```
+
 This return trip matters. A fixed copy direction would quietly discard every change made while playing as B. The controller keeps track of which identity played last and uses that session to decide which record can supply the next update.
 
 ## Where the game ends and the file begins
 
 ```mermaid
-flowchart LR
-    A[Player leaves] --> B{Save stable?}
-    B -->|Yes| C[Back up destination]
-    C --> D[Transfer player save]
-    B -->|Uncertain| E[Hold next session]
+flowchart TD
+    accTitle: Checks before the next login
+    accDescr: A timeout or an unexpected write prevents a handoff. Equal records require no copy. A changed record needs a backup and a verified replacement.
+    A["Wait for the final save"] -->|Timeout| H["Hold next login"]
+    A -->|Stable| C["Compare destination with baseline"]
+    C -->|Unexpected change| H
+    C -->|Unchanged| D["Compare player records"]
+    D -->|Equal| G["Allow next login"]
+    D -->|Different| E["Back up, replace and verify"]
+    E -->|Success| G
+    E -->|Failure| H
 ```
 
 Disconnecting, finishing a disk write and being ready for another login are three separate events. A player can disappear from the network before the game finishes saving. A fixed delay is a poor way to bridge that gap. A short wait risks reading incomplete data, while a long wait makes ordinary reconnects unnecessarily slow.
